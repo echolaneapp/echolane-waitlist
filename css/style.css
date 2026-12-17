@@ -446,6 +446,16 @@ input[type=range]{width:100%;accent-color:var(--blue);margin:4px 0 18px}
 
 
 /* ===== site additions ===== */
+/* nav: smaller logo; phones get the symbol + a short "Join" */
+.nav .logo{height:20px}
+.nav .logo-mark,.nav .cta-short{display:none}
+@media (max-width:700px){
+ .nav{padding:7px 7px 7px 16px}
+ .nav .logo-full,.nav .cta-long{display:none}
+ .nav .logo-mark{display:block;height:26px}
+ .nav .cta-short{display:inline}
+ .nav .cta{padding:10px 20px}
+}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 .dup-note{display:none;margin:14px auto 0;max-width:420px;padding:10px 14px;border-radius:12px;background:var(--paper);font-size:13.5px;color:var(--slate)}
 .done.dup .dup-note{display:block}

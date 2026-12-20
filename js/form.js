@@ -9,8 +9,32 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const form = $("#form"), submitBtn = $("#submit");
 const state = { audience: "creator", submitting: false };
 
+// ---- hero copy per audience ----
+const HERO = {
+  creator: { t: 'Get paid for the influence <span class="hl">you create.</span>',
+    l: "Echolane matches you with brand campaigns and pays you for the views your content earns. Join the waitlist and we'll invite you as each wave opens." },
+  brand: { t: 'Turn creators into your <span class="hl">distribution.</span>',
+    l: "Launch a campaign once and let creators carry it to their audiences. You set the budget and pay for the views your campaign earns. Join the waitlist to run your first campaign as each wave opens." },
+};
+let heroAud = "creator", heroLive = false; // first call (page load, ?as=brand) swaps without animation
+setTimeout(() => { heroLive = true; }, 0);
+function setHero(a) {
+  if (a === heroAud) return;
+  heroAud = a;
+  const t = $("#heroTitle"), l = $("#heroLead"), apply = () => { t.innerHTML = HERO[a].t; l.textContent = HERO[a].l; };
+  if (!t || !l) return;
+  if (!heroLive || matchMedia("(prefers-reduced-motion: reduce)").matches || !t.animate) return apply();
+  [t, l].forEach(el => el.getAnimations().forEach(x => x.cancel()));
+  const out = [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-10px)" }];
+  const inn = [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }];
+  [t, l].forEach((el, i) => el.animate(out, { duration: 180, delay: i * 40, easing: "ease-in", fill: "forwards" }));
+  setTimeout(() => { if (heroAud !== a) return; apply(); [t, l].forEach(el => el.getAnimations().forEach(x => x.cancel()));
+    [t, l].forEach((el, i) => el.animate(inn, { duration: 380, delay: i * 60, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" })); }, 240);
+}
+
 // ---- audience switch (stored in state, submitted with the registration) ----
 function setAudience(a) {
+  setHero(a);
   state.audience = a;
   $$('input[name="audience"]').forEach(r => { r.checked = r.value === a; });
   $$(".cond").forEach(c => { const on = c.dataset.for === a; c.hidden = !on; c.querySelectorAll("input,select").forEach(el => el.disabled = !on); });
